@@ -21,16 +21,11 @@ jobs:
             echo "检测到 zip 源码包，正在解压..."
             unzip -o VideoCompressor-src.zip
           fi
-          # 兼容两种目录结构：解压后的子目录 / 直接推送到根目录的完整源码
-          if [ -f "VideoCompressor/VideoCompressor.xcodeproj/project.pbxproj" ]; then
-            echo "PROJECT_DIR=VideoCompressor" >> $GITHUB_ENV
-          elif [ -f "VideoCompressor.xcodeproj/project.pbxproj" ]; then
-            echo "PROJECT_DIR=." >> $GITHUB_ENV
-          else
-            echo "::error::找不到 Xcode 工程文件，请确认已上传源码"
-            exit 1
-          fi
-          ls -la "$PROJECT_DIR"
+          # 工程固定解压到 VideoCompressor/ 子目录，直接列出确认
+          echo "===== 工程目录内容 ====="
+          ls -la VideoCompressor
+          echo "===== 工程文件检查 ====="
+          test -f "VideoCompressor/VideoCompressor.xcodeproj/project.pbxproj"
 
       - name: Select Xcode
         run: |
@@ -42,7 +37,7 @@ jobs:
       - name: Build unsigned app
         run: |
           xcodebuild \
-            -project "$PROJECT_DIR/VideoCompressor.xcodeproj" \
+            -project VideoCompressor/VideoCompressor.xcodeproj \
             -scheme VideoCompressor \
             -configuration Release \
             -sdk iphoneos \
